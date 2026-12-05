@@ -1,0 +1,77 @@
+{
+  "name": "Escenario simple - Paso del Norte",
+  "params": {
+    "max_towers": 3,
+    "d0": 10,
+    "alpha": 0.05,
+    "beta": 0.02,
+    "budget": 1200,
+    "time_limit": 300,
+    "convoy_delay": 30,
+    "dt": 0.1,
+    "engineers": 4
+  },
+  "ge": {
+    "vertices": [
+      {"id": "B",  "x": 8,  "y": 65, "type": "base"},
+      {"id": "P1", "x": 20, "y": 52, "type": "transit"},
+      {"id": "P2", "x": 45, "y": 45, "type": "transit"},
+      {"id": "P3", "x": 70, "y": 64, "type": "transit"},
+      {"id": "H",  "x": 12, "y": 30, "type": "helipad"},
+      {"id": "T1", "x": 30, "y": 35, "type": "candidate", "watch_radius": 18, "height": 10},
+      {"id": "T2", "x": 55, "y": 62, "type": "candidate", "watch_radius": 22, "height": 8},
+      {"id": "T3", "x": 60, "y": 8,  "type": "candidate", "watch_radius": 22, "height": 12},
+      {"id": "T4", "x": 80, "y": 35, "type": "candidate", "watch_radius": 15, "height": 10},
+      {"id": "X1", "x": 92, "y": 8,  "type": "candidate", "watch_radius": 20, "height": 10},
+      {"id": "P4", "x": 92, "y": 60, "type": "transit"}
+    ],
+    "edges": [
+      {"id": "e01", "u": "B",  "v": "P1", "foot": 8,  "moto": 3},
+      {"id": "e02", "u": "P1", "v": "T1", "foot": 10, "moto": 4,
+       "bridge": {"max_resistance": 2, "rebuild_time": 25, "crew": 2}},
+      {"id": "e03", "u": "P1", "v": "P2", "foot": 12, "moto": 5},
+      {"id": "e04", "u": "P2", "v": "T1", "foot": 9,  "moto": 4},
+      {"id": "e05", "u": "P2", "v": "T2", "foot": 7,  "moto": 3},
+      {"id": "e06", "u": "T2", "v": "P3", "foot": 8,  "moto": 3},
+      {"id": "e07", "u": "P3", "v": "T4", "foot": 12, "moto": 5,
+       "bridge": {"max_resistance": 1, "rebuild_time": 30, "crew": 3}},
+      {"id": "e08", "u": "P2", "v": "T4", "foot": 18},
+      {"id": "e09", "u": "B",  "v": "H",  "foot": 15, "moto": 6},
+      {"id": "e10", "u": "H",  "v": "T1", "foot": 9,  "moto": 4},
+      {"id": "e11", "u": "T1", "v": "T3", "foot": 20, "moto": 8,
+       "bridge": {"max_resistance": 3, "rebuild_time": 20, "crew": 2}},
+      {"id": "e12", "u": "X1", "v": "P4", "foot": 10, "moto": 4}
+    ]
+  },
+  "gm": {
+    "entrance": "IN",
+    "exit": "OUT",
+    "vertices": [
+      {"id": "IN",  "x": 5,  "y": 35},
+      {"id": "M1",  "x": 25, "y": 20},
+      {"id": "M2",  "x": 25, "y": 50},
+      {"id": "M3",  "x": 50, "y": 20},
+      {"id": "M4",  "x": 50, "y": 50},
+      {"id": "M5",  "x": 75, "y": 20},
+      {"id": "M6",  "x": 75, "y": 50},
+      {"id": "M7",  "x": 50, "y": 35},
+      {"id": "OUT", "x": 95, "y": 35}
+    ],
+    "edges": [
+      {"id": "c01", "u": "IN", "v": "M1",  "length": 25, "speed": 1.2},
+      {"id": "c02", "u": "IN", "v": "M2",  "length": 25, "speed": 1.2},
+      {"id": "c03", "u": "M1", "v": "M3",  "length": 25, "speed": 1.0},
+      {"id": "c04", "u": "M2", "v": "M4",  "length": 25, "speed": 1.0},
+      {"id": "c05", "u": "M3", "v": "M5",  "length": 25, "speed": 1.2},
+      {"id": "c06", "u": "M4", "v": "M6",  "length": 25, "speed": 1.2},
+      {"id": "c07", "u": "M5", "v": "OUT", "length": 25, "speed": 1.0},
+      {"id": "c08", "u": "M6", "v": "OUT", "length": 25, "speed": 1.0},
+      {"id": "c09", "u": "M3", "v": "M7",  "length": 15, "speed": 1.0},
+      {"id": "c10", "u": "M7", "v": "M4",  "length": 15, "speed": 1.0}
+    ]
+  },
+  "convoy": {"tank": 3, "truck": 3, "robot": 5},
+  "helicopters": [
+    {"id": "HL1", "speed": 6, "cost": 150, "max_uses": 2, "home": "H"}
+  ]
+}
