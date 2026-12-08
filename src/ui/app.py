@@ -807,4 +807,5 @@ class App:
 
 
 def main():
+    theme.make_window_sharp()
     App().run()

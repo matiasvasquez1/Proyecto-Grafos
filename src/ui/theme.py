@@ -1,6 +1,7 @@
 """Colors, fonts and window layout used by the interface."""
 
 import pygame
+import sys
 
 # ----------------------------------------------------------------------
 # Layout: computed once from the screen size so the window always fits.
@@ -136,3 +137,20 @@ def mono(size):
     if key not in _fonts:
         _fonts[key] = pygame.font.SysFont(_MONO_NAMES, int(size * 0.78))
     return _fonts[key]
+
+def make_window_sharp():
+    """On Windows with 125-150 % scaling, tell Windows we draw real pixels.
+
+    Without this, Windows stretches the window and everything looks blurry.
+    Must run before pygame.init().
+    """
+    if not sys.platform.startswith("win"):
+        return
+    try:
+        import ctypes
+        try:
+            ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        except (AttributeError, OSError):
+            ctypes.windll.user32.SetProcessDPIAware()
+    except Exception:
+        pass    # if it fails the window still works, only less sharp
