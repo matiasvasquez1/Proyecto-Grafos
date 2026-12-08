@@ -1,117 +1,138 @@
-"""Colors, sizes and fonts used by the interface.
-
-Everything visual lives here, so changing the look of the program only
-means changing this file. Colors are (red, green, blue) tuples from 0 to 255.
-"""
+"""Colors, fonts and window layout used by the interface."""
 
 import pygame
 
-# --- Layout ----------------------------------------------------------------
-# Logical size of the layout below (920 map + 460 panel, 48 + 580 + 192 high).
-# pygame.Rect(x, y, width, height); (0, 0) is the top-left corner.
-WINDOW_SIZE = (1380, 820)
-MAP_RECT = pygame.Rect(0, 48, 920, 580)      # Map, below the top bar.
-LOG_RECT = pygame.Rect(0, 628, 920, 192)     # "Qué pasó" log, below the map.
-PANEL_RECT = pygame.Rect(920, 48, 460, 772)  # Right panel with tabs and buttons.
-TOP_BAR = pygame.Rect(0, 0, 1380, 48)        # Status bar across the whole width.
+# ----------------------------------------------------------------------
+# Layout: computed once from the screen size so the window always fits.
+# ----------------------------------------------------------------------
 
-# --- General colors --------------------------------------------------------
-BACKGROUND = (24, 27, 33)      # Window background (dark).
-MAP_BG = (236, 233, 224)       # Map background (light, like paper).
-PANEL_BG = (34, 38, 46)        # Side panel background.
-PANEL_LINE = (60, 66, 78)      # Borders and separator lines.
-TEXT = (230, 232, 236)         # Normal text on dark backgrounds.
-TEXT_DIM = (150, 156, 168)     # Secondary text (hints, labels).
-TEXT_DARK = (40, 40, 40)       # Text drawn on the light map.
+PREFERRED_SIZE = (1440, 860)
+MIN_SIZE = (1180, 700)
+TOP_HEIGHT = 60
+PANEL_WIDTH = 470
+LOG_HEIGHT = 170
 
-# --- Buttons (one color per state) -----------------------------------------
-BUTTON = (58, 64, 78)            # Normal.
-BUTTON_HOVER = (78, 86, 104)     # Mouse over it.
-BUTTON_ACTIVE = (52, 120, 190)   # Selected (e.g. the open tab).
-BUTTON_DISABLED = (44, 47, 55)   # Action not allowed right now.
 
-# --- Map colors --------------------------------------------------------------
-# Maze GM
-CORRIDOR = (190, 160, 120)          # Corridor not watched by any tower.
-CORRIDOR_COVERED = (232, 140, 60)   # Corridor watched by a chosen tower.
-MAZE_VERTEX = (130, 100, 70)
+class Layout:
+    def __init__(self, width, height):
+        self.size = (width, height)
+        self.top = pygame.Rect(0, 0, width, TOP_HEIGHT)
+        map_width = width - PANEL_WIDTH
+        self.map = pygame.Rect(0, TOP_HEIGHT, map_width, height - TOP_HEIGHT - LOG_HEIGHT)
+        self.log = pygame.Rect(0, height - LOG_HEIGHT, map_width, LOG_HEIGHT)
+        self.panel = pygame.Rect(map_width, TOP_HEIGHT, PANEL_WIDTH, height - TOP_HEIGHT)
 
-# Elevated network GE: edges
-ROAD = (120, 126, 138)              # Path usable on foot.
-ROAD_MOTO_ONLY = (150, 120, 180)    # Path where walking is not allowed.
-MST = (40, 170, 90)                 # Edges of the minimum spanning tree.
-BRIDGE_OK = (50, 110, 200)          # Bridge with good resistance.
-BRIDGE_LOW = (230, 150, 30)         # Bridge close to breaking.
-BRIDGE_DOWN = (210, 50, 50)         # Destroyed bridge.
 
-# Elevated network GE: positions (one color per kind in models/positions.py)
-BASE = (30, 80, 200)
-CANDIDATE = (90, 90, 90)            # Candidate not chosen as a tower.
-TOWER = (20, 120, 70)               # Candidate chosen as a tower.
-HELIPAD = (120, 60, 160)
-TRANSIT = (110, 110, 110)
+def choose_window_size():
+    """Preferred size, shrunk to fit screens with scaling (e.g. laptops at 125-150 %)."""
+    info = pygame.display.Info()
+    width, height = PREFERRED_SIZE
+    if info.current_w > 0 and info.current_h > 0:
+        width = min(width, info.current_w - 40)
+        height = min(height, info.current_h - 90)
+    return max(width, MIN_SIZE[0]), max(height, MIN_SIZE[1])
 
-# Highlights, convoy and combat
-SELECTED = (250, 200, 0)            # Element clicked by the user.
-ROUTE_PREVIEW = (0, 170, 220)       # Route shown before confirming a trip.
-CONVOY = (200, 40, 40)              # Enemy machines.
-CONVOY_ROUTE = (220, 60, 60)        # Corridors the convoy plans to take.
-SHOT = (255, 210, 0)                # Line drawn for each shot.
-RANGE = (20, 120, 70)               # Circle of a tower's attack range.
 
-# Color of each soldier type.
+# ----------------------------------------------------------------------
+# Colors (flat military green, no shadows or gradients)
+# ----------------------------------------------------------------------
+
+BACKGROUND = (40, 47, 34)
+TOP_BG = (34, 40, 29)
+PANEL_BG = (40, 47, 34)
+CARD = (52, 61, 44)
+LINE = (20, 24, 16)
+TEXT = (236, 232, 214)
+TEXT_DIM = (170, 170, 140)
+TEXT_DARK = (40, 44, 32)
+ACCENT = (70, 110, 200)
+GOOD = (88, 190, 110)
+WARN = (240, 170, 60)
+BAD = (225, 85, 75)
+GOLD = (230, 196, 96)
+
+# Buttons: light square buttons with a thin dark border.
+BUTTON = (205, 205, 190)
+BUTTON_HOVER = (225, 225, 210)
+BUTTON_ACTIVE = (170, 190, 130)
+BUTTON_DISABLED = (120, 124, 110)
+BUTTON_TEXT = (20, 24, 16)
+BUTTON_TEXT_DISABLED = (70, 70, 60)
+
+# Status note under the stats (yellow box with black text).
+NOTE = (250, 226, 120)
+NOTE_ERROR = (240, 150, 130)
+NOTE_TEXT = (20, 20, 20)
+
+# Map
+MAP_BG = (126, 164, 96)
+CORRIDOR = (196, 168, 120)
+CORRIDOR_COVERED = (226, 160, 84)
+ENTRANCE = (46, 150, 80)
+EXIT = (205, 50, 50)
+ROAD = (110, 112, 100)
+ROAD_MOTO_ONLY = (150, 115, 185)
+MST = (245, 245, 245)          # tree that joins the towers (white so it is not confused)
+BRIDGE_OK = (52, 112, 205)
+BRIDGE_LOW = (235, 150, 30)
+BRIDGE_DOWN = (210, 50, 50)
+BASE = (36, 90, 210)
+CANDIDATE = (95, 95, 100)
+TOWER = (240, 200, 50)          # yellow triangles
+TOWER_EDGE = (30, 30, 30)
+HELIPAD = (128, 70, 170)
+TRANSIT = (90, 90, 80)
+SELECTED = (255, 196, 0)
+ROUTE_PREVIEW = (0, 170, 225)
+CONVOY = (200, 40, 40)
+CONVOY_ROUTE = (215, 55, 55)
+SHOT = (255, 214, 40)
+TOOLTIP_BG = (34, 40, 29)
+
 SOLDIER_COLORS = {
-    "infantry": (60, 150, 60),
-    "sniper": (40, 90, 200),
-    "artillery": (190, 70, 30),
+    "infantry": (70, 170, 80),
+    "sniper": (55, 110, 220),
+    "artillery": (215, 95, 40),
 }
 
-# Color of each category in the "Qué pasó" log (keys are the Spanish labels).
-LOG_COLORS = {
-    "MST": (120, 210, 140),
-    "Torres": (120, 210, 140),
-    "Laberinto": (210, 180, 130),
-    "Compra": (200, 200, 120),
-    "Traslado": (140, 190, 240),
-    "Vuelo": (200, 150, 240),
-    "Puente": (250, 170, 90),
-    "Convoy": (250, 120, 120),
-    "Combate": (255, 220, 90),
-    "Fin": (255, 255, 255),
-    "Error": (255, 110, 110),
-    "Sistema": (180, 180, 190),
+ENEMY_COLORS = {
+    "tank": (90, 30, 30),
+    "truck": (170, 60, 40),
+    "robot": (230, 110, 110),
 }
 
+# ----------------------------------------------------------------------
+# Fonts
+# ----------------------------------------------------------------------
 
-# Cache of fonts already created: (size, bold) or ("mono", size) -> Font.
-# Creating a Font is slow, so each one is built only the first time.
+_FONT_NAMES = "segoeui,arial,helvetica,dejavusans,freesans"
+_MONO_NAMES = "consolas,couriernew,dejavusansmono,monospace"
 _fonts = {}
 
-# The default Pygame font has no glyph for some symbols; show ASCII instead.
+# Some symbols are missing in common fonts; show plain text instead.
 _REPLACEMENTS = {"→": "->", "∞": "inf", "α": "alfa", "β": "beta"}
 
 
 def clean(text):
-    """Replace the symbols the font cannot draw (arrow, infinity, alpha, beta)."""
     for symbol, plain in _REPLACEMENTS.items():
         text = text.replace(symbol, plain)
     return text
 
 
 def font(size, bold=False):
-    """Default Pygame font of the given size, created once and reused."""
-    key = (size, bold)
+    key = ("sans", size, bold)
     if key not in _fonts:
-        f = pygame.font.Font(None, size)   # None = Pygame's built-in font.
-        f.set_bold(bold)
-        _fonts[key] = f
+        try:
+            _fonts[key] = pygame.font.SysFont(_FONT_NAMES, int(size * 0.78), bold=bold)
+        except Exception:   # noqa: BLE001 - fall back to the font bundled with Pygame
+            f = pygame.font.Font(None, size)
+            f.set_bold(bold)
+            _fonts[key] = f
     return _fonts[key]
 
 
 def mono(size):
-    """Fixed-width font for tables (falls back to the default font)."""
     key = ("mono", size)
     if key not in _fonts:
-        # SysFont tries each name in order and uses the first one installed.
-        _fonts[key] = pygame.font.SysFont("consolas,couriernew,dejavusansmono,monospace", size)
+        _fonts[key] = pygame.font.SysFont(_MONO_NAMES, int(size * 0.78))
     return _fonts[key]
