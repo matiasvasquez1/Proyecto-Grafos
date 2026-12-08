@@ -10,36 +10,55 @@ Equipo: Matías Vásquez, Manuel Estrada, Samuel Saldarriaga.
 ## Requisitos
 
 - Python 3.10 o superior
-- Pygame 2.5 o superior (`tkinter` viene con Python y se usa solo para el selector de archivos)
+- `pygame-ce` 2.5.8 o superior. Es la edición comunitaria de Pygame: se importa igual (`import pygame`)
+  y, a diferencia de `pygame`, ya tiene versión para Python 3.14 en Windows.
+- `tkinter` viene con Python y se usa solo para el selector de archivos.
 
 ## Instalación
 
 ```bash
-python -m pip install -r requirements.txt
+py -m pip install -r requirements.txt
 ```
+
+En Windows se usa `py`. En Linux o macOS, cambien `py` por `python3`.
 
 ## Ejecutar la aplicación
 
 ```bash
-python main.py
+py main.py
 ```
 
 1. **Cargar escenario** y elegir un JSON (por ejemplo `data/escenario_simple.json`).
-2. Revisar el árbol mínimo y las torres en la pestaña **Planificación**.
+2. Revisar el árbol mínimo y las torres en la pestaña **Plan**.
 3. **Confirmar torres**. Desde aquí no se pueden mover.
 4. En **Defensa**: comprar soldados, hacer clic en el origen (la base), elegir medio y
    soldados, hacer clic en la torre destino y presionar **Enviar**.
 5. **Iniciar** el reloj. El convoy sale de la entrada después de `convoy_delay` segundos.
 
 Controles del mapa: clic izquierdo selecciona, rueda hace zoom, clic derecho + arrastrar
-mueve el mapa, barra espaciadora pausa, Esc limpia la selección.
+mueve el mapa, barra espaciadora pausa, Esc limpia la selección y la tecla L muestra la leyenda.
+
+Qué significa cada cosa en el mapa:
+
+| En el mapa | Significado |
+|---|---|
+| Franjas cafés / naranjas | Corredores del laberinto (naranja = vigilado por una torre) |
+| Línea roja punteada | Ruta que eligió el convoy |
+| Círculo rojo con número | Convoy enemigo; el número son las máquinas vivas y la barra, su vida |
+| Líneas grises | Caminos de los soldados (punteado = solo a pie o solo en moto) |
+| Líneas blancas | Árbol mínimo que une las torres (Kruskal) |
+| Líneas azules con `x/y` | Puentes y su resistencia (roja punteada = destruido) |
+| Triángulo amarillo | Torre; los tres círculos de arriba son sus cupos |
+| Cuadro azul `B` | Base, donde aparecen los soldados comprados |
+| Círculo `H` | Helipuerto |
+| Recuadro amarillo del panel | Último mensaje del sistema (se pone rojizo si hubo un error) |
 
 ## Ejecutar las pruebas
 
 Desde la carpeta raíz del proyecto:
 
 ```bash
-python -m unittest discover -s tests -t .
+py -m unittest discover -s tests -t .
 ```
 
 Las pruebas no abren Pygame: prueban estructuras, algoritmos, simulación y carga de JSON.
